@@ -342,6 +342,7 @@ DASHBOARD_HTML = """
         let systemName = "{{ system_name }}";
         let refreshInterval = 2000;
         let timerId = null;
+        let soilNeedsWaterNotified = false;
 
         async function fetchStatus() {
             try {
@@ -361,9 +362,14 @@ DASHBOARD_HTML = """
                 if (Number.isFinite(soilValue) && soilValue >= 0.40) {
                     soilRating.innerText = "GOOD";
                     soilRating.className = "soil-rating";
+                    soilNeedsWaterNotified = false;
                 } else {
                     soilRating.innerText = "NEEDS WATER";
                     soilRating.className = "soil-rating needs-water";
+                    if (!soilNeedsWaterNotified) {
+                        alert("Your soil needs water. Consider starting the watering motor.");
+                        soilNeedsWaterNotified = true;
+                    }
                 }
 
                 document.getElementById('temp-val').innerText =
@@ -395,6 +401,10 @@ DASHBOARD_HTML = """
                 return;
             }
 
+            if (!confirm(`Are you sure you want to run the water motor for ${seconds} seconds?`)) {
+                return;
+            }
+
             try {
                 let response = await fetch('/api/device', {
                     method: 'POST',
@@ -423,6 +433,14 @@ DASHBOARD_HTML = """
         async function toggleSystemPower() {
             let stateElem = document.getElementById('state');
             let newState = (stateElem.innerText.toLowerCase() === 'on') ? 'OFF' : 'ON';
+            let confirmationMessage = newState === 'ON'
+                ? "Are you sure you want to turn the system ON?"
+                : "Are you sure you want to turn the system OFF?";
+
+            if (!confirm(confirmationMessage)) {
+                return;
+            }
+
             await fetch('/api/device', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
