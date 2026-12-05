@@ -19,23 +19,89 @@ SETUP_HTML = """
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
         * { box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1b3b2b; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; color: #1b3b2b; }
-        .card { background: #f4f0e6; padding: 45px 35px; border-radius: 20px; border: 2px solid #2d6a4f; width: 400px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-        h2 { margin: 0 0 10px 0; font-size: 26px; text-transform: uppercase; color: #1b3b2b; letter-spacing: 1px; }
-        p.subtitle { color: #405d52; font-size: 14px; margin-bottom: 25px; }
-        input { width: 100%; padding: 14px; margin: 10px 0; background: #ffffff; border: 1px solid #2d6a4f; border-radius: 10px; color: #1b3b2b; font-size: 15px; outline: none; text-align: center; }
-        button { width: 100%; padding: 14px; margin-top: 20px; background: #2d6a4f; color: #f4f0e6; border: none; border-radius: 10px; font-weight: 700; text-transform: uppercase; font-size: 14px; letter-spacing: 1px; cursor: pointer; transition: background 0.3s; }
-        button:hover { background: #1b3b2b; }
-        .error-msg { background: rgba(217, 4, 41, 0.1); color: #d90429; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; font-weight: 600; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1b3b2b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #1b3b2b;
+        }
+        .card {
+            background: linear-gradient(145deg, #ffffff 0%, #f4f0e6 65%, #e9eee6 100%);
+            padding: 45px 35px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.8);
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.28),
+                        inset 0 2px 5px rgba(255,255,255,0.95);
+        }
+        h2 {
+            margin: 0 0 10px 0;
+            font-size: 26px;
+            text-transform: uppercase;
+            color: #1b3b2b;
+            letter-spacing: 1px;
+        }
+        p.subtitle {
+            color: #405d52;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            background: #ffffff;
+            border: 1px solid #2d6a4f;
+            border-radius: 10px;
+            color: #1b3b2b;
+            font-size: 15px;
+            outline: none;
+            text-align: center;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: linear-gradient(145deg, #3c8060, #2d6a4f);
+            color: #f4f0e6;
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            box-shadow: 0 4px 12px rgba(27,59,43,0.2),
+                        inset 0 1px 2px rgba(255,255,255,0.35);
+        }
+        button:hover {
+            background: #1b3b2b;
+            transform: translateY(-1px);
+        }
+        .error-msg {
+            background: rgba(217, 4, 41, 0.1);
+            color: #d90429;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
     <div class="card">
-        <h2>🌿 Fairview Biodiversity</h2>
+        <h2>Fairview Biodiversity</h2>
         <p class="subtitle">Enter a designation for your automated prototype system.</p>
         {% if error %}<div class="error-msg">{{ error }}</div>{% endif %}
         <form method="POST" action="/setup-system">
-            <input type="text" name="system_name" placeholder="e.g., Prototype Alpha" required autocomplete="off"><br>
+            <input type="text" name="system_name" placeholder="e.g., Sprout" required autocomplete="off"><br>
             <button type="submit">Initialize Prototype</button>
         </form>
     </div>
@@ -51,44 +117,225 @@ DASHBOARD_HTML = """
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
         * { box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1b3b2b; color: #1b3b2b; min-height: 100vh; margin: 0; padding: 25px; }
-        
-        .header { display: flex; justify-content: space-between; align-items: center; background: #f4f0e6; padding: 20px 30px; border-radius: 16px; border: 2px solid #2d6a4f; max-width: 950px; margin: 0 auto 25px auto; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-        .header h2 { margin: 0; font-size: 18px; font-weight: 700; color: #1b3b2b; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1b3b2b;
+            color: #1b3b2b;
+            min-height: 100vh;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(145deg, #ffffff 0%, #f4f0e6 65%, #e9eee6 100%);
+            padding: 20px 30px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.8);
+            max-width: 950px;
+            margin: 0 auto 25px auto;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.22),
+                        inset 0 2px 5px rgba(255,255,255,0.95);
+        }
+        .header h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1b3b2b;
+        }
         .header h2 span { color: #2d6a4f; }
 
-        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 950px; margin: 0 auto; }
-        
-        .action-card { background: #f4f0e6; border: 2px solid #2d6a4f; border-radius: 16px; padding: 25px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: transform 0.2s; }
-        .action-title { font-size: 18px; font-weight: 700; color: #2d6a4f; margin-bottom: 8px; }
-        .action-desc { font-size: 13px; color: #405d52; line-height: 1.5; margin-bottom: 20px; flex-grow: 1; }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 950px;
+            margin: 0 auto;
+        }
 
-        .btn-action { width: 100%; padding: 14px; border-radius: 10px; border: none; font-size: 14px; font-weight: 700; text-transform: uppercase; cursor: pointer; transition: background 0.3s; letter-spacing: 0.5px; }
-        .btn-motor { background: #2d6a4f; color: #f4f0e6; }
+        .action-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f4f0e6 65%, #e9eee6 100%);
+            border: 1px solid rgba(255,255,255,0.8);
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.22),
+                        inset 0 2px 5px rgba(255,255,255,0.95);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .action-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.27),
+                        inset 0 2px 5px rgba(255,255,255,0.95);
+        }
+        .action-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d6a4f;
+            margin-bottom: 8px;
+        }
+        .action-desc {
+            font-size: 13px;
+            color: #405d52;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.3);
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.3s;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(27,59,43,0.18),
+                        inset 0 1px 2px rgba(255,255,255,0.3);
+        }
+        .btn-motor {
+            background: linear-gradient(145deg, #3c8060, #2d6a4f);
+            color: #f4f0e6;
+        }
         .btn-motor:hover { background: #1b3b2b; }
         .btn-power { background: #d90429; color: #ffffff; }
         .btn-power:hover { background: #b50322; }
         .btn-live { background: #405d52; color: #f4f0e6; }
         .btn-live:hover { background: #2d6a4f; }
 
-        .full-card { grid-column: 1 / -1; background: #f4f0e6; border: 2px solid #2d6a4f; border-radius: 16px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-        .telemetry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-top: 15px; }
-        .telemetric-box { background: #ffffff; border: 1px solid #b7c4bc; border-radius: 12px; padding: 15px 20px; display: flex; flex-direction: column; gap: 8px; }
-        .telemetric-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #405d52; font-weight: 700; }
-        .telemetric-value { font-size: 20px; font-weight: 700; color: #1b3b2b; }
-        
-        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: 700; text-transform: uppercase; font-size: 12px; }
-        .on { background-color: rgba(45, 106, 79, 0.15); color: #2d6a4f; border: 1px solid #2d6a4f; }
-        .off { background-color: rgba(217, 4, 41, 0.15); color: #d90429; border: 1px solid #d90429; }
+        .full-card {
+            grid-column: 1 / -1;
+            background: linear-gradient(145deg, #ffffff 0%, #f4f0e6 65%, #e9eee6 100%);
+            border: 1px solid rgba(255,255,255,0.8);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.22),
+                        inset 0 2px 5px rgba(255,255,255,0.95);
+        }
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .telemetric-box {
+            background: linear-gradient(145deg, #ffffff, #f1f5ef);
+            border: 1px solid #d5dfd6;
+            border-radius: 12px;
+            padding: 15px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 5px 14px rgba(27,59,43,0.10),
+                        inset 0 2px 4px rgba(255,255,255,0.95);
+        }
+        .telemetric-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #405d52;
+            font-weight: 700;
+        }
+        .telemetric-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1b3b2b;
+        }
+        .soil-rating {
+            display: inline-block;
+            width: fit-content;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            background: rgba(45,106,79,0.12);
+            color: #2d6a4f;
+            border: 1px solid rgba(45,106,79,0.35);
+        }
+        .soil-rating.needs-water {
+            background: rgba(217,4,41,0.10);
+            color: #b50322;
+            border-color: rgba(217,4,41,0.35);
+        }
 
-        .lcd-container { margin-top: 15px; background: #1b3b2b; color: #52b788; padding: 18px; border-radius: 12px; border: 1px solid #2d6a4f; font-family: 'Courier New', Courier, monospace; font-size: 14px; white-space: pre-wrap; }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+        .on {
+            background-color: rgba(45, 106, 79, 0.15);
+            color: #2d6a4f;
+            border: 1px solid #2d6a4f;
+        }
+        .off {
+            background-color: rgba(217, 4, 41, 0.15);
+            color: #d90429;
+            border: 1px solid #d90429;
+        }
 
-        .custom-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
-        .custom-input-box { display: flex; flex-direction: column; gap: 5px; }
-        .custom-input-box label { font-size: 12px; color: #405d52; text-transform: uppercase; font-weight: 700; }
-        select, input[type="text"] { background: #ffffff; border: 1px solid #2d6a4f; border-radius: 8px; padding: 10px; color: #1b3b2b; outline: none; font-size: 14px; }
-        
-        .reconfigure-btn { color: #f4f0e6; background: #405d52; text-decoration: none; font-weight: 600; padding: 8px 16px; border-radius: 8px; font-size: 13px; transition: background 0.2s; }
+        .lcd-container {
+            margin-top: 15px;
+            background: #1b3b2b;
+            color: #52b788;
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px solid #2d6a4f;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+
+        .custom-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .custom-input-box {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .custom-input-box label {
+            font-size: 12px;
+            color: #405d52;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        select, input[type="text"] {
+            background: #ffffff;
+            border: 1px solid #2d6a4f;
+            border-radius: 8px;
+            padding: 10px;
+            color: #1b3b2b;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .reconfigure-btn {
+            color: #f4f0e6;
+            background: linear-gradient(145deg, #527565, #405d52);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            transition: background 0.2s;
+            box-shadow: 0 3px 9px rgba(27,59,43,0.18),
+                        inset 0 1px 2px rgba(255,255,255,0.25);
+        }
         .reconfigure-btn:hover { background: #2d6a4f; }
     </style>
     <script>
@@ -100,19 +347,34 @@ DASHBOARD_HTML = """
             try {
                 let response = await fetch('/api/status');
                 let data = await response.json();
-                
+
                 let stateElem = document.getElementById('state');
-                let isConnected = !data.lcd_text.includes("System Initializing") && !data.lcd_text.includes("Waiting for Raspberry Pi connection");
-                
+
                 stateElem.innerText = data.state;
                 stateElem.className = 'status-badge ' + (data.state.toLowerCase() === 'on' ? 'on' : 'off');
-                
-                document.getElementById('soil-val').innerText = (data.soil_moisture !== undefined ? data.soil_moisture.toFixed(4) : "0.0000");
-                document.getElementById('temp-val').innerText = (data.temperature !== undefined ? data.temperature.toFixed(1) + " °C" : "-- °C");
-                
-                document.getElementById('humid-val').innerText = (data.humidity !== undefined ? data.humidity.toFixed(1) + "% RH" : "-- % RH");
 
-                document.getElementById('header-title').innerHTML = `Prototype System: <span id="disp-sys-name">${systemName}</span>`;
+                let soilValue = Number(data.soil_moisture);
+                document.getElementById('soil-val').innerText =
+                    Number.isFinite(soilValue) ? soilValue.toFixed(4) : "0.0000";
+
+                let soilRating = document.getElementById('soil-rating');
+                if (Number.isFinite(soilValue) && soilValue >= 0.40) {
+                    soilRating.innerText = "GOOD";
+                    soilRating.className = "soil-rating";
+                } else {
+                    soilRating.innerText = "NEEDS WATER";
+                    soilRating.className = "soil-rating needs-water";
+                }
+
+                document.getElementById('temp-val').innerText =
+                    (data.temperature !== undefined ? data.temperature.toFixed(1) + " °C" : "-- °C");
+
+                document.getElementById('humid-val').innerText =
+                    (data.humidity !== undefined ? data.humidity.toFixed(1) + "% RH" : "-- % RH");
+
+                document.getElementById('header-title').innerHTML =
+                    `Prototype System: <span id="disp-sys-name">${systemName}</span>`;
+
                 document.getElementById('lcd').innerText = data.lcd_text;
             } catch (err) {
                 console.error("Error fetching status:", err);
@@ -198,13 +460,13 @@ DASHBOARD_HTML = """
 <body>
     <div class="header">
         <h2 id="header-title">Prototype System: <span id="disp-sys-name">{{ system_name }}</span></h2>
-        <div><a href="/setup-system" class="reconfigure-btn">⚙️ Configure Name</a></div>
+        <div><a href="/setup-system" class="reconfigure-btn">Configure Name</a></div>
     </div>
-    
+
     <div class="dashboard-grid">
         <div class="action-card">
             <div>
-                <div class="action-title">💧 Hydrate Soil (Motor)</div>
+                <div class="action-title">Hydrate Soil (Motor)</div>
                 <div class="action-desc">Engages water motor with custom duration and 0.4 moisture target limits.</div>
             </div>
             <button onclick="triggerWaterMotor()" class="btn-action btn-motor">Start Motor</button>
@@ -212,7 +474,7 @@ DASHBOARD_HTML = """
 
         <div class="action-card">
             <div>
-                <div class="action-title">⚡ System On/Off</div>
+                <div class="action-title">System On/Off</div>
                 <div class="action-desc">Master power control for your remote water setup.</div>
             </div>
             <button onclick="toggleSystemPower()" class="btn-action btn-power">Toggle Power</button>
@@ -220,7 +482,7 @@ DASHBOARD_HTML = """
 
         <div class="action-card">
             <div>
-                <div class="action-title">📡 Live Feed Screen</div>
+                <div class="action-title">Live Feed Screen</div>
                 <div class="action-desc">Toggle telemetry feed view showing real-time sensor and LCD feedback.</div>
             </div>
             <button onclick="toggleLiveTelemetry()" class="btn-action btn-live">Toggle Status Feed</button>
@@ -229,7 +491,7 @@ DASHBOARD_HTML = """
         <div id="telemetry-section" class="full-card">
             <h3 style="color:#2d6a4f; margin-top:0; margin-bottom: 5px;">Live Telemetry & Diagnostics</h3>
             <p style="color: #405d52; font-size: 13px; margin-top: 0;">Real-time independent status cards updating directly from your hardware.</p>
-            
+
             <div class="telemetry-grid">
                 <div class="telemetric-box">
                     <span class="telemetric-label">System State</span>
@@ -238,6 +500,7 @@ DASHBOARD_HTML = """
                 <div class="telemetric-box">
                     <span class="telemetric-label">Soil Moisture</span>
                     <span id="soil-val" class="telemetric-value">0.0000</span>
+                    <span id="soil-rating" class="soil-rating">NEEDS WATER</span>
                 </div>
                 <div class="telemetric-box">
                     <span class="telemetric-label">Temperature</span>
@@ -254,7 +517,7 @@ DASHBOARD_HTML = """
         </div>
 
         <div class="full-card">
-            <h3 style="color:#2d6a4f; margin-top:0;">⚙️ System Customization</h3>
+            <h3 style="color:#2d6a4f; margin-top:0;">System Customization</h3>
             <div class="custom-group">
                 <div class="custom-input-box">
                     <label>Rename Prototype</label>
@@ -320,13 +583,20 @@ def init_db():
             cursor.execute("ALTER TABLE telemetry ADD COLUMN pump_until REAL DEFAULT 0")
 
         cursor.execute('''
-            INSERT OR IGNORE INTO system_config (id, water_system_name) 
-            VALUES (1, 'Biodiversity Prototype Alpha')
+            INSERT OR IGNORE INTO system_config (id, water_system_name)
+            VALUES (1, 'Sprout')
+        ''')
+
+        # Update the previous built-in default without overwriting a custom name.
+        cursor.execute('''
+            UPDATE system_config
+            SET water_system_name = 'Sprout'
+            WHERE id = 1 AND water_system_name = 'Biodiversity Prototype Alpha'
         ''')
 
         cursor.execute('''
-            INSERT OR IGNORE INTO telemetry (id, device_state, soil_moisture, temperature, lcd_text, pump_until) 
-            VALUES (1, 'off', 0.0, 0.0, 'System Initializing...\nWaiting for Raspberry Pi connection...', 0)
+            INSERT OR IGNORE INTO telemetry (id, device_state, soil_moisture, temperature, lcd_text, pump_until)
+            VALUES (1, 'off', 0.0, 0.0, 'System Initializing...\\nWaiting for Raspberry Pi connection...', 0)
         ''')
 
         conn.commit()
@@ -351,7 +621,7 @@ def home():
 
         if not config or not config["water_system_name"]:
             return redirect(url_for("setup_system"))
-            
+
         return redirect(url_for("dashboard"))
     except Exception:
         return redirect(url_for("setup_system"))
@@ -388,10 +658,10 @@ def dashboard():
 
         if not config or not config["water_system_name"]:
             return redirect(url_for("setup_system"))
-            
+
         return render_template_string(DASHBOARD_HTML, system_name=config["water_system_name"])
     except Exception:
-        return redirect(url_for("setup-system"))
+        return redirect(url_for("setup_system"))
 
 
 # --- Real-Time API Routes ---
@@ -501,7 +771,7 @@ def control_device():
             if new_soil is not None:
                 current.append(f"Soil Moisture: {float(new_soil):.4f}")
             updates.append("lcd_text = ?")
-            values.append("\n".join(current))
+            values.append("\\n".join(current))
 
         if updates:
             cursor.execute(
