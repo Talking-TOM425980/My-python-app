@@ -355,21 +355,28 @@ DASHBOARD_HTML = """
                 stateElem.className = 'status-badge ' + (data.state.toLowerCase() === 'on' ? 'on' : 'off');
 
                 let soilValue = Number(data.soil_moisture);
-                document.getElementById('soil-val').innerText =
-                    Number.isFinite(soilValue) ? soilValue.toFixed(4) : "0.0000";
-
                 let soilRating = document.getElementById('soil-rating');
-                if (Number.isFinite(soilValue) && soilValue >= 0.40) {
-                    soilRating.innerText = "GOOD";
+
+                if (data.soil_data_available && Number.isFinite(soilValue)) {
+                    document.getElementById('soil-val').innerText = soilValue.toFixed(4);
+
+                    if (soilValue >= 0.40) {
+                        soilRating.innerText = "GOOD";
+                        soilRating.className = "soil-rating";
+                        soilNeedsWaterNotified = false;
+                    } else {
+                        soilRating.innerText = "NEEDS WATER";
+                        soilRating.className = "soil-rating needs-water";
+                        if (!soilNeedsWaterNotified) {
+                            alert("Your soil needs water. Consider starting the watering motor.");
+                            soilNeedsWaterNotified = true;
+                        }
+                    }
+                } else {
+                    document.getElementById('soil-val').innerText = "--";
+                    soilRating.innerText = "WAITING FOR DATA";
                     soilRating.className = "soil-rating";
                     soilNeedsWaterNotified = false;
-                } else {
-                    soilRating.innerText = "NEEDS WATER";
-                    soilRating.className = "soil-rating needs-water";
-                    if (!soilNeedsWaterNotified) {
-                        alert("Your soil needs water. Consider starting the watering motor.");
-                        soilNeedsWaterNotified = true;
-                    }
                 }
 
                 document.getElementById('temp-val').innerText =
@@ -583,6 +590,7 @@ def init_db():
                 id INTEGER PRIMARY KEY CHECK (id = 1),
                 device_state TEXT NOT NULL,
                 soil_moisture REAL DEFAULT 0.0,
+                soil_updated_at REAL DEFAULT 0,
                 temperature REAL DEFAULT 0.0,
                 humidity REAL DEFAULT 0.0,
                 lcd_text TEXT NOT NULL,
@@ -599,6 +607,9 @@ def init_db():
 
         if "pump_until" not in telemetry_columns:
             cursor.execute("ALTER TABLE telemetry ADD COLUMN pump_until REAL DEFAULT 0")
+
+        if "soil_updated_at" not in telemetry_columns:
+            cursor.execute("ALTER TABLE telemetry ADD COLUMN soil_updated_at REAL DEFAULT 0")
 
         cursor.execute('''
             INSERT OR IGNORE INTO system_config (id, water_system_name)
@@ -689,7 +700,7 @@ def get_status():
     try:
         conn = get_db_connection()
         cursor = conn.cursor()
-        cursor.execute("SELECT device_state, soil_moisture, temperature, humidity, lcd_text, pump_until FROM telemetry WHERE id = 1")
+        cursor.execute("SELECT device_state, soil_moisture, soil_updated_at, temperature, humidity, lcd_text, pump_until FROM telemetry WHERE id = 1")
         row = cursor.fetchone()
         conn.close()
 
@@ -705,13 +716,18 @@ def get_status():
                 state="on" if pump_on else "off",
                 pump=pump_on,
                 soil_moisture=row["soil_moisture"],
+                soil_data_available=(
+                    row["soil_updated_at"] is not None
+                    and row["soil_updated_at"] > 0
+                    and time.time() - row["soil_updated_at"] <= 10
+                ),
                 temperature=row["temperature"],
                 humidity=row["humidity"],
                 lcd_text=row["lcd_text"]
             )
-        return jsonify(state="off", pump=False, soil_moisture=0.0, temperature=0.0, humidity=0.0, lcd_text="System Initializing...")
+        return jsonify(state="off", pump=False, soil_moisture=0.0, soil_data_available=False, temperature=0.0, humidity=0.0, lcd_text="System Initializing...")
     except Exception as e:
-        return jsonify(state="off", pump=False, soil_moisture=0.0, temperature=0.0, humidity=0.0, lcd_text=f"Database error: {e}"), 500
+        return jsonify(state="off", pump=False, soil_moisture=0.0, soil_data_available=False, temperature=0.0, humidity=0.0, lcd_text=f"Database error: {e}"), 500
 
 
 @app.route("/api/device", methods=["POST"])
@@ -769,6 +785,8 @@ def control_device():
         if new_soil is not None:
             updates.append("soil_moisture = ?")
             values.append(float(new_soil))
+            updates.append("soil_updated_at = ?")
+            values.append(time.time())
         if new_temp is not None:
             updates.append("temperature = ?")
             values.append(float(new_temp))
@@ -799,7 +817,7 @@ def control_device():
 
         conn.commit()
 
-        cursor.execute("SELECT device_state, soil_moisture, temperature, humidity, lcd_text, pump_until FROM telemetry WHERE id = 1")
+        cursor.execute("SELECT device_state, soil_moisture, soil_updated_at, temperature, humidity, lcd_text, pump_until FROM telemetry WHERE id = 1")
         row = cursor.fetchone()
         conn.close()
 
@@ -812,12 +830,17 @@ def control_device():
                 state="on" if pump_on else "off",
                 pump=pump_on,
                 soil_moisture=row["soil_moisture"],
+                soil_data_available=(
+                    row["soil_updated_at"] is not None
+                    and row["soil_updated_at"] > 0
+                    and time.time() - row["soil_updated_at"] <= 10
+                ),
                 temperature=row["temperature"],
                 humidity=row["humidity"],
                 lcd_text=row["lcd_text"],
                 refresh_rate=2
             )
-        return jsonify(state="off", pump=False, soil_moisture=0.0, temperature=0.0, humidity=0.0, lcd_text="", refresh_rate=2)
+        return jsonify(state="off", pump=False, soil_moisture=0.0, soil_data_available=False, temperature=0.0, humidity=0.0, lcd_text="", refresh_rate=2)
     except Exception as e:
         return jsonify(error=str(e)), 500
 
